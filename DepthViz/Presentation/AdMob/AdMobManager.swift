@@ -6,7 +6,11 @@
 //
 
 import UIKit
+#if canImport(GoogleMobileAds)
 import GoogleMobileAds
+#endif
+
+#if canImport(GoogleMobileAds)
 
 /// AdMob 배너 광고를 관리하는 매니저 클래스
 final class AdMobManager: NSObject {
@@ -122,4 +126,4 @@ enum BannerPosition {
     case top
     case bottom
 }
-
+#endif

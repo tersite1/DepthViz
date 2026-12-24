@@ -6,7 +6,11 @@
 //
 
 import UIKit
+#if canImport(GoogleMobileAds)
 import GoogleMobileAds
+#endif
+
+#if canImport(GoogleMobileAds)
 
 /// 앱 오프닝 광고를 관리하는 매니저 클래스
 final class AppOpenAdManager: NSObject {
@@ -211,4 +215,4 @@ protocol AppOpenAdManagerDelegate: AnyObject {
     /// 앱 오프닝 광고 생명주기가 완료되었을 때 호출 (닫힘 또는 표시 실패)
     func appOpenAdManagerAdDidComplete(_ appOpenAdManager: AppOpenAdManager)
 }
-
+#endif

@@ -60,6 +60,11 @@
 		E73DD13B24636FEF00D77039 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = E73DD13924636FEF00D77039 /* Main.storyboard */; };
 		E7B7223B24807ACA002E43E8 /* MetalBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B7223A24807ACA002E43E8 /* MetalBuffer.swift */; };
 		E7B7223D24809D1E002E43E8 /* Helpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B7223C24809D1E002E43E8 /* Helpers.swift */; };
+		83F02966DCADCC52637EFD4E /* PLYExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BA5FEE4B1D3872D944ACCF7 /* PLYExporter.swift */; };
+		44BCF8AF8DC009BEE412FDDA /* MetalTextureManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82894DAB5BB65645150444C4 /* MetalTextureManager.swift */; };
+		D3998B11F65CE154BCF67D36 /* AdMobManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E56308C3B7E2129FBF5D8FAB /* AdMobManager.swift */; };
+		8BF1B346FA391493668A74BD /* AppOpenAdManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16E60536E7626385268317E9 /* AppOpenAdManager.swift */; };
+		5EFA59A10F014F0FA1406223 /* RewardedAdManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98A67DCE2160A05C39F24141 /* RewardedAdManager.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -123,6 +128,11 @@
 		E7B7223A24807ACA002E43E8 /* MetalBuffer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MetalBuffer.swift; sourceTree = "<group>"; };
 		E7B7223C24809D1E002E43E8 /* Helpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Helpers.swift; sourceTree = "<group>"; };
 		E7E2ED6F1473F1FD1E9543FA /* LICENSE.txt */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text; path = LICENSE.txt; sourceTree = "<group>"; };
+		6BA5FEE4B1D3872D944ACCF7 /* PLYExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PLYExporter.swift; sourceTree = "<group>"; };
+		82894DAB5BB65645150444C4 /* MetalTextureManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalTextureManager.swift; sourceTree = "<group>"; };
+		E56308C3B7E2129FBF5D8FAB /* AdMobManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdMobManager.swift; sourceTree = "<group>"; };
+		16E60536E7626385268317E9 /* AppOpenAdManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppOpenAdManager.swift; sourceTree = "<group>"; };
+		98A67DCE2160A05C39F24141 /* RewardedAdManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewardedAdManager.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -158,6 +168,7 @@
 	8711C71529D1322A00F6D5CC /* Presentation */ = {
 		isa = PBXGroup;
 		children = (
+				5BBBAA0BCEA5B9910C853CA0 /* AdMob */,
 			66689B4A2C8C70A000DB20E9 /* Login */,
 			DBFC96312C1C1744009B5AEC /* ScanViewer */,
 				87F6F0972A613F5800CE6679 /* ScanStorageVC */,
@@ -171,6 +182,7 @@
 		8711C71629D1323800F6D5CC /* Domain */ = {
 			isa = PBXGroup;
 			children = (
+				6BA5FEE4B1D3872D944ACCF7 /* PLYExporter.swift */,
 				E73DD13524636FEF00D77039 /* Renderer.swift */,
 				8793524E29B9D8F200D6A079 /* Utils.swift */,
 				E7B7223C24809D1E002E43E8 /* Helpers.swift */,
@@ -192,6 +204,7 @@
 		8711C71829D1329C00F6D5CC /* Metal */ = {
 			isa = PBXGroup;
 			children = (
+				82894DAB5BB65645150444C4 /* MetalTextureManager.swift */,
 				E73DD13424636FEF00D77039 /* ShaderTypes.h */,
 				E73DD13224636FEF00D77039 /* Shaders.metal */,
 				E7B7223A24807ACA002E43E8 /* MetalBuffer.swift */,
@@ -338,6 +351,16 @@
 			path = DepthViz;
 			sourceTree = "<group>";
 		};
+		5BBBAA0BCEA5B9910C853CA0 /* AdMob */ = {
+			isa = PBXGroup;
+			children = (
+				E56308C3B7E2129FBF5D8FAB /* AdMobManager.swift */,
+				16E60536E7626385268317E9 /* AppOpenAdManager.swift */,
+				98A67DCE2160A05C39F24141 /* RewardedAdManager.swift */,
+			);
+			path = AdMob;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -455,6 +478,11 @@
 				87295C9C2A03AA550067392D /* ReloadButton.swift in Sources */,
 				87ABC86C29D290E900881FFB /* RecordingButton.swift in Sources */,
 				E73DD13624636FEF00D77039 /* Renderer.swift in Sources */,
+				83F02966DCADCC52637EFD4E /* PLYExporter.swift in Sources */,
+				44BCF8AF8DC009BEE412FDDA /* MetalTextureManager.swift in Sources */,
+				D3998B11F65CE154BCF67D36 /* AdMobManager.swift in Sources */,
+				8BF1B346FA391493668A74BD /* AppOpenAdManager.swift in Sources */,
+				5EFA59A10F014F0FA1406223 /* RewardedAdManager.swift in Sources */,
 				E73DD13824636FEF00D77039 /* MainVC.swift in Sources */,
 				877F534D29F7C46600A0F931 /* Collection+Extension.swift in Sources */,
 				87295C962A038BAD0067392D /* SceneDelegate.swift in Sources */,

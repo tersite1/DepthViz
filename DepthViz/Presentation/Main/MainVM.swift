@@ -129,15 +129,17 @@ extension MainVM {
 
 extension MainVM {
     private func bindRenderer() {
+        // @Published 값을 다른 스레드에서 구독해 쓰면 'Publishing changes from
+        // background threads' 경고와 함께 SwiftUI 상태가 어긋난다. 메인에서 받는다.
         self.renderer.$currentPointCount
-            .receive(on: DispatchQueue.global())
+            .receive(on: DispatchQueue.main)
             .sink { [weak self] count in
                 self?.pointCount = count
             }
             .store(in: &self.cancellables)
         
         self.renderer.$lidarRawStringData
-            .receive(on: DispatchQueue.global())
+            .receive(on: DispatchQueue.main)
             .sink { [weak self] rawStringData in
                 guard let self = self,
                       let rawStringData = rawStringData else { return }

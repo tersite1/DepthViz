@@ -8,7 +8,7 @@
 
 [![App Store](https://img.shields.io/badge/App%20Store-Available-blue)](https://apps.apple.com/app/depthviz/id6754522044)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--ND%204.0-lightgrey.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/Platform-iOS%2012%20Pro%2B-lightgrey)]()
+[![Platform](https://img.shields.io/badge/Platform-iOS%2018.0%2B%20%C2%B7%20LiDAR%20iPhone-lightgrey)]()
 
 
 We're currently in the process of licensing, and we're interested in further collaborations. For academic collaborations or business contacts, please contact minsukjang@kaist.ac.kr. The current code only uses Apple's native libraries.
@@ -39,7 +39,7 @@ DepthViz is an iOS application that transforms your iPhone into a professional-g
 - Major performance and stability improvements
 - Fixed scanning & file management bugs
 - Now available on the [App Store](https://apps.apple.com/app/depthviz/id6754522044) 🎉
-- 2.2 Released. Please Upadate at iOS Store.
+- 2.2 Released. Update via the App Store.
 ---
 
 ## 🏅 Awards & Recognition
@@ -115,25 +115,39 @@ With LiDAR technology now integrated into iPhone 14 Pro and newer models, advanc
 
 1. **Clone the repository:**
 
+   ```sh
+   git clone https://github.com/tersite1/DepthViz.git
+   cd DepthViz
+   ```
 
-2. **Open in Xcode:**
-- Launch `DepthViz.xcodeproj`
+2. **Install the CocoaPods dependency (Google Mobile Ads SDK):**
 
-3. **Connect your iPhone:**
-- Connect via USB cable and select as build target
+   ```sh
+   pod install
+   ```
 
-4. **Build and Run:**
-- Click the "Run" button in Xcode
+3. **Open the workspace in Xcode:**
+   - Launch `DepthViz.xcworkspace` (not the `.xcodeproj`; `pod install` creates it).
 
-**Note:** For local builds, use the `DepthViz.zip` file and extract all contents to the project directory (excluding `DepthViz.xcodeproj`).
+4. **Connect your iPhone:**
+   - Connect via USB cable and select it as the run destination.
+
+5. **Build and Run:**
+   - Click the "Run" button in Xcode.
+
+**Notes:**
+- All source files are already members of the `DepthViz` target — no manual "Add Files to DepthViz…" step is needed.
+- The AdMob manager files are wrapped in `#if canImport(GoogleMobileAds)`, so the project also compiles before `pod install` (without ads).
+- See `SETUP_INSTRUCTIONS.md` for signing, permissions and troubleshooting.
+- `python3 scripts/verify_project.py` checks Xcode project membership, brace/#if balance and duplicate type names without needing a Swift toolchain.
 
 ---
 
 ## ⚙️ Technical Stack
 
 - **Languages:** Swift, Metal, C++
-- **Minimum iOS:** 14 Pro
-- **Required Hardware:** LiDAR sensor
+- **Minimum iOS:** 18.0 (the `DepthViz` target's deployment target; the Podfile keeps the pods at 14.0)
+- **Required Hardware:** LiDAR sensor (iPhone 12 Pro or newer Pro model, iPad Pro 2020 or newer)
 
 ---
 

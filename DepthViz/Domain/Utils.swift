@@ -52,21 +52,25 @@ func savePic(pic: UIImage, filename: String, folder: String) async throws -> () 
 
 /// Transform cvPixelBuffer of datatype <T> to a 2D array map.
 func cvPixelBuffer2Map<T : Numeric>(rawDepth: CVPixelBuffer) async -> [[T]] {
-    CVPixelBufferLockBaseAddress(rawDepth, CVPixelBufferLockFlags(rawValue: 0))
-    let addr = CVPixelBufferGetBaseAddress(rawDepth)
     let height = CVPixelBufferGetHeight(rawDepth)
     let width = CVPixelBufferGetWidth(rawDepth)
-    
+    CVPixelBufferLockBaseAddress(rawDepth, CVPixelBufferLockFlags(rawValue: 0))
+    // defer로 두면 중간에 return해도 버퍼가 잠긴 채 남지 않는다.
+    defer { CVPixelBufferUnlockBaseAddress(rawDepth, CVPixelBufferLockFlags(rawValue: 0)) }
+    guard height > 0, width > 0, let addr = CVPixelBufferGetBaseAddress(rawDepth) else {
+        print("cvPixelBuffer2Map: pixel buffer has no base address or is empty")
+        return []
+    }
+
     let TBuffer = unsafeBitCast(addr, to: UnsafeMutablePointer<T>.self)
-    
+
     var TMap : [[T]] = Array(repeating: Array(repeating: T(exactly: 0)!, count: width), count: height)
-    
-    for row in 0...(height - 1){
-        for col in 0...(width - 1){
+
+    for row in 0..<height {
+        for col in 0..<width {
             TMap[row][col] = TBuffer[row * width + col]
         }
     }
-    CVPixelBufferUnlockBaseAddress(rawDepth, CVPixelBufferLockFlags(rawValue: 0))
     return TMap
 }
 
@@ -161,24 +165,41 @@ protocol TaskDelegate: AnyObject {
 
 /// Deep copy CVPixelBuffer for depth data
 /// https://stackoverflow.com/questions/65868215/deep-copy-cvpixelbuffer-for-depth-data-in-swift
-func duplicatePixelBuffer(input: CVPixelBuffer) -> CVPixelBuffer {
-    var copyOut: CVPixelBuffer?
+func duplicatePixelBuffer(input: CVPixelBuffer) -> CVPixelBuffer? {
     let bufferWidth = CVPixelBufferGetWidth(input)
     let bufferHeight = CVPixelBufferGetHeight(input)
-    let bytesPerRow = CVPixelBufferGetBytesPerRow(input)
     let bufferFormat = CVPixelBufferGetPixelFormatType(input)
-    
-    _ = CVPixelBufferCreate(kCFAllocatorDefault, bufferWidth, bufferHeight, bufferFormat, CVBufferCopyAttachments(input, CVAttachmentMode.shouldPropagate), &copyOut)
-    let output = copyOut!
+    var copyOut: CVPixelBuffer?
+    let status = CVPixelBufferCreate(kCFAllocatorDefault, bufferWidth, bufferHeight, bufferFormat,
+                                     CVBufferCopyAttachments(input, CVAttachmentMode.shouldPropagate),
+                                     &copyOut)
+    guard status == kCVReturnSuccess, let output = copyOut else {
+        print("duplicatePixelBuffer: CVPixelBufferCreate failed (\(status))")
+        return nil
+    }
+
     // Lock the depth map base address before accessing it
     CVPixelBufferLockBaseAddress(input, CVPixelBufferLockFlags.readOnly)
     CVPixelBufferLockBaseAddress(output, CVPixelBufferLockFlags(rawValue: 0))
-    let baseAddress = CVPixelBufferGetBaseAddress(input)
-    let baseAddressCopy = CVPixelBufferGetBaseAddress(output)
-    memcpy(baseAddressCopy, baseAddress, bufferHeight * bytesPerRow)
-    
-    // Unlock the base address when finished accessing the buffer
-    CVPixelBufferUnlockBaseAddress(input, CVPixelBufferLockFlags.readOnly)
-    CVPixelBufferUnlockBaseAddress(output, CVPixelBufferLockFlags(rawValue: 0))
+    defer {
+        CVPixelBufferUnlockBaseAddress(input, CVPixelBufferLockFlags.readOnly)
+        CVPixelBufferUnlockBaseAddress(output, CVPixelBufferLockFlags(rawValue: 0))
+    }
+    guard let baseAddress = CVPixelBufferGetBaseAddress(input),
+          let baseAddressCopy = CVPixelBufferGetBaseAddress(output) else {
+        print("duplicatePixelBuffer: missing base address")
+        return nil
+    }
+
+    // 입력과 출력의 행 간격(bytesPerRow)이 패딩 때문에 다를 수 있다. 입력 간격만큼
+    // 통째로 memcpy하면 출력 버퍼를 넘치거나 어긋나므로 한 줄씩 복사한다.
+    let sourceStride = CVPixelBufferGetBytesPerRow(input)
+    let destinationStride = CVPixelBufferGetBytesPerRow(output)
+    let rowBytes = min(sourceStride, destinationStride)
+    for row in 0..<bufferHeight {
+        memcpy(baseAddressCopy.advanced(by: row * destinationStride),
+               baseAddress.advanced(by: row * sourceStride),
+               rowBytes)
+    }
     return output
 }

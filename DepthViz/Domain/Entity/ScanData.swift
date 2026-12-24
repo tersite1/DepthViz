@@ -48,29 +48,21 @@ class ScanData: NSObject, ObservableObject, CLLocationManagerDelegate {
             print("LiDAR 데이터를 문자열로 변환하는데 실패했습니다.")
             return 0
         }
-        
-        print("LiDAR Data Content:\n\(content)") // 데이터 내용 출력
 
+        // 예전 코드는 PLY 전체 내용을 콘솔에 찍고(8백만 점이면 수백 MB),
+        // 모든 줄을 배열로 만든 뒤 점마다 print를 호출했다. 저장이 수십 초 느려지고
+        // 메모리도 두 배로 들었다. 이제 헤더 이후를 줄 단위로 흘려보며 개수만 센다.
+        guard let headerEnd = content.range(of: "end_header") else {
+            print("Total Parsed Points: 0")
+            return 0
+        }
         var points = 0
-        let lines = content.split(separator: "\n")
-        var parsingVertices = false
-        
-        for line in lines {
-            if line.hasPrefix("end_header") {
-                parsingVertices = true
-                continue
-            }
-            
-            if parsingVertices {
-                let components = line.split(separator: " ")
-                if components.count >= 3 {
-                    points += 1
-                    print("Parsing Point: \(components)") // 파싱된 포인트 출력
-                }
+        String(content[headerEnd.upperBound...]).enumerateLines { line, _ in
+            if line.split(separator: " ").count >= 3 {
+                points += 1
             }
         }
-        
-        print("Total Parsed Points: \(points)") // 디버그 로그 추가
+        print("Total Parsed Points: \(points)")
         return points
     }
 

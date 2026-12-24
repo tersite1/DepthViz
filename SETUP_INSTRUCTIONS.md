@@ -22,44 +22,31 @@
   - iPad Pro (4세대) 이상
 
 ### 소프트웨어
-- macOS Big Sur (11.0) 이상
-- Xcode 13.0 이상
-- iOS 14.0 이상 타겟
+- macOS (최신 Xcode가 설치 가능한 버전)
+- Xcode 16 이상 (프로젝트 타겟의 iOS Deployment Target이 18.0입니다)
+- iOS 18.0 이상 타겟 (Podfile의 pod 타겟은 14.0)
 - CocoaPods 1.11.0 이상
 
 ---
 
 ## 프로젝트 설정
 
-### 1단계: 프로젝트 다운로드/복사
-현재 프로젝트 위치:
+### 1단계: 프로젝트 받기
+
+```bash
+git clone https://github.com/tersite1/DepthViz.git
+cd DepthViz
 ```
-/Users/caz/Downloads/DepthViz_Final 3
-```
 
-### 2단계: Xcode에 새 파일 추가
+### 2단계: 소스 파일 (수동 추가 불필요)
 
-Xcode에서 프로젝트를 열고 다음 파일들을 추가해야 합니다:
+`PLYExporter.swift`, `MetalTextureManager.swift`, `AdMob/` 아래의
+`AdMobManager.swift`·`AppOpenAdManager.swift`·`RewardedAdManager.swift`는 이미
+`DepthViz.xcodeproj`의 `DepthViz` 타겟에 포함되어 있습니다. Xcode에서 수동으로
+다시 추가할 필요가 없습니다.
 
-#### Domain 폴더
-1. **PLYExporter.swift**
-   - 경로: `DepthViz/Domain/PLYExporter.swift`
-   - 타겟: DepthViz
-   
-2. **MetalTextureManager.swift**
-   - 경로: `DepthViz/Domain/Metal/MetalTextureManager.swift`
-   - 타겟: DepthViz
-
-#### Presentation 폴더
-3. **AdMobManager.swift**
-   - 경로: `DepthViz/Presentation/AdMob/AdMobManager.swift`
-   - 타겟: DepthViz
-
-**파일 추가 방법:**
-1. Xcode에서 프로젝트 네비게이터 열기
-2. 해당 폴더에서 우클릭 → "Add Files to DepthViz..."
-3. 파일 선택 후 "Copy items if needed" 체크
-4. "Add" 클릭
+AdMob 관련 파일은 `#if canImport(GoogleMobileAds)`로 감싸여 있어, 아래
+`pod install`을 하지 않은 상태에서도 프로젝트가 컴파일됩니다(광고 기능만 꺼짐).
 
 ---
 
@@ -79,7 +66,7 @@ sudo gem install cocoapods
 
 ```bash
 # 프로젝트 디렉토리로 이동
-cd "/Users/caz/Downloads/DepthViz_Final 3"
+cd DepthViz
 
 # CocoaPods 업데이트
 pod repo update
@@ -109,8 +96,8 @@ open DepthViz.xcworkspace
 3. "Build Settings" 탭
 
 확인할 설정:
-- **iOS Deployment Target**: 14.0 이상
-- **Swift Language Version**: Swift 5.0
+- **iOS Deployment Target**: 18.0 (타겟 `DepthViz` 기준, Podfile의 pod 타겟은 14.0)
+- **Swift Language Version**: Swift 5
 - **Enable Bitcode**: No (AdMob 호환성)
 
 ### 6단계: Signing & Capabilities

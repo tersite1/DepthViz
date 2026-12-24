@@ -41,7 +41,8 @@ class UserModel: ObservableObject {
     }
 
     func loginCheck(id: String, pwd: String) -> User? {
-        print("로그인 시도 이메일: \(id), 비밀번호: \(pwd)")  // 디버그용 로그
+        // 비밀번호는 로그에 남기지 않는다.
+        print("로그인 시도 이메일: \(id)")
         return users.first { $0.email == id && $0.password == pwd }
     }
     

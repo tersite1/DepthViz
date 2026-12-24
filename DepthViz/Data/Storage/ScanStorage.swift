@@ -144,13 +144,11 @@ final class ScanStorage: ObservableObject {
 
         do {
             let infoData = try encoder.encode(updatedInfo)
-            if FileManager.default.fileExists(atPath: infoUrl.path) {
-                try FileManager.default.removeItem(at: infoUrl)
-            }
-            FileManager.default.createFile(atPath: infoUrl.path, contents: infoData)
+            // 원자적 쓰기: 먼저 지우고 쓰는 예전 방식은 쓰기 실패 시 정보가 사라졌다.
+            try infoData.write(to: infoUrl, options: .atomic)
             updateInfos()
         } catch {
-            print("ㅋㅋㅋFailed to update info: \(error.localizedDescription)")
+            print("Failed to update info: \(error.localizedDescription)")
         }
     }
 
@@ -169,16 +167,11 @@ final class ScanStorage: ObservableObject {
             }
 
             let infoData = try encoder.encode(ply.info)
-            if FileManager.default.fileExists(atPath: infoUrl.path) {
-                try FileManager.default.removeItem(at: infoUrl)
-            }
+            // createFile은 실패해도 false만 돌려주고 예외를 던지지 않아, 디스크 오류를
+            // 성공으로 보고하게 된다. write(options: .atomic)은 실패 시 throw 한다.
+            try infoData.write(to: infoUrl, options: .atomic)
+            try ply.lidarData.write(to: fileUrl, options: .atomic)
 
-            FileManager.default.createFile(atPath: infoUrl.path, contents: infoData, attributes: nil)
-            if FileManager.default.fileExists(atPath: fileUrl.path) {
-                try FileManager.default.removeItem(at: fileUrl)
-            }
-            FileManager.default.createFile(atPath: fileUrl.path, contents: ply.lidarData)
-            
             // 파일 크기 및 포인트 개수 디버그 로그 추가
             print("Stored LiDAR Data at \(fileUrl.path) with size: \(ply.fileSize) and points: \(ply.points)")
 
@@ -226,16 +219,21 @@ final class ScanStorage: ObservableObject {
     }
 
     func remove(fileName: String) {
-        do {
-            let infoUrl = infosRoot.appendingPathComponent(fileName)
-            try FileManager.default.removeItem(at: infoUrl)
-            let fileUrl = filesRoot.appendingPathComponent(fileName)
-            try FileManager.default.removeItem(at: fileUrl)
-
-            self.updateInfos()
-        } catch let error {
-            print("Failed to remove file: \(error.localizedDescription)")
+        let fileManager = FileManager.default
+        let urls = [
+            infosRoot.appendingPathComponent(fileName),
+            filesRoot.appendingPathComponent(fileName)
+        ]
+        // 한쪽 파일이 이미 없어도 다른 쪽은 지운다. 예전 코드는 첫 removeItem이
+        // 던지는 순간 나머지를 건너뛰어 데이터 파일이 고아로 남았다.
+        for url in urls where fileManager.fileExists(atPath: url.path) {
+            do {
+                try fileManager.removeItem(at: url)
+            } catch {
+                print("Failed to remove file: \(error.localizedDescription)")
+            }
         }
+        self.updateInfos()
     }
 
     func fileUrl(fileName: String) -> URL {
@@ -244,28 +242,50 @@ final class ScanStorage: ObservableObject {
 
     // 파일 이름 변경 기능 추가
     func renameFile(oldFileName: String, newFileName: String) {
-        guard let index = infos.firstIndex(where: { $0.fileName == oldFileName }) else { return }
+        let trimmedName = newFileName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedName.isEmpty, trimmedName != oldFileName,
+              let index = infos.firstIndex(where: { $0.fileName == oldFileName }) else { return }
 
+        let fileManager = FileManager.default
         let oldInfoUrl = infosRoot.appendingPathComponent(oldFileName)
         let oldFileUrl = filesRoot.appendingPathComponent(oldFileName)
+        let newInfoUrl = infosRoot.appendingPathComponent(trimmedName)
+        let newFileUrl = filesRoot.appendingPathComponent(trimmedName)
 
-        let newInfoUrl = infosRoot.appendingPathComponent(newFileName)
-        let newFileUrl = filesRoot.appendingPathComponent(newFileName)
+        // 같은 이름이 이미 있으면 덮어쓰지 않는다.
+        guard !fileManager.fileExists(atPath: newInfoUrl.path),
+              !fileManager.fileExists(atPath: newFileUrl.path) else {
+            print("Failed to rename file: \(trimmedName) already exists")
+            return
+        }
 
-        // 파일 이름 변경
+        // 예전 코드는 이름을 바꾼 ScanInfo를 새 경로에 먼저 써 버려서, 이어지는
+        // moveItem(옛 정보 파일 -> 새 정보 파일)이 '대상이 이미 있음'으로 실패하고
+        // 정보 JSON이 두 개로 늘어났다. 이제 데이터 파일과 정보 파일을 옮긴 뒤
+        // 새 위치에 정보를 쓴다. 중간에 실패하면 데이터 파일을 원래 이름으로 되돌린다.
+        var movedData = false
         do {
-            // ScanInfo 업데이트
-            infos[index].fileName = newFileName
-            saveUpdatedInfo(infos[index])
-
-            // 실제 파일 시스템에서 파일 이름 변경
-            if FileManager.default.fileExists(atPath: oldInfoUrl.path) {
-                try FileManager.default.moveItem(at: oldInfoUrl, to: newInfoUrl)
+            if fileManager.fileExists(atPath: oldFileUrl.path) {
+                try fileManager.moveItem(at: oldFileUrl, to: newFileUrl)
+                movedData = true
             }
-            if FileManager.default.fileExists(atPath: oldFileUrl.path) {
-                try FileManager.default.moveItem(at: oldFileUrl, to: newFileUrl)
+
+            var updatedInfo = infos[index]
+            updatedInfo.fileName = trimmedName
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = .prettyPrinted
+            encoder.dateEncodingStrategy = .iso8601
+            let infoData = try encoder.encode(updatedInfo)
+            try infoData.write(to: newInfoUrl, options: .atomic)
+
+            if fileManager.fileExists(atPath: oldInfoUrl.path) {
+                try fileManager.removeItem(at: oldInfoUrl)
             }
         } catch {
+            if movedData {
+                try? fileManager.moveItem(at: newFileUrl, to: oldFileUrl)
+                try? fileManager.removeItem(at: newInfoUrl)
+            }
             print("Failed to rename file: \(error.localizedDescription)")
         }
 

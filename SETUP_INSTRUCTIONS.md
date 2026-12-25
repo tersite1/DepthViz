@@ -32,9 +32,9 @@
 ## 프로젝트 설정
 
 ### 1단계: 프로젝트 다운로드/복사
-현재 프로젝트 위치:
+프로젝트 위치:
 ```
-/Users/caz/Downloads/DepthViz_Final 3
+<YOUR_PROJECT_DIR>
 ```
 
 ### 2단계: Xcode에 새 파일 추가
@@ -79,7 +79,7 @@ sudo gem install cocoapods
 
 ```bash
 # 프로젝트 디렉토리로 이동
-cd "/Users/caz/Downloads/DepthViz_Final 3"
+cd "<YOUR_PROJECT_DIR>"
 
 # CocoaPods 업데이트
 pod repo update

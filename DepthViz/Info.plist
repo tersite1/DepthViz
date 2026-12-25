@@ -40,7 +40,7 @@
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
-		<true/>
+		<false/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>3D 스캔을 위해 카메라와 LiDAR 센서 접근 권한이 필요합니다.</string>

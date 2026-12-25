@@ -40,7 +40,7 @@
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
-		<true/>
+		<false/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>3D 스캔을 위해 카메라와 LiDAR 센서 접근 권한이 필요합니다.</string>
@@ -100,9 +100,5 @@
 	</array>
 	<key>WEB_URL</key>
 	<string>$(WEB_URL)</string>
-	<key>CFBundleGetInfoString</key>
-	<string>&lt;key&gt;NSFaceIDUsageDescription&lt;/key&gt;
-&lt;string&gt;Face ID를 사용하여 로그인하려고 합니다.&lt;/string&gt;
-</string>
 </dict>
 </plist>

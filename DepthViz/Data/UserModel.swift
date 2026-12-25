@@ -23,10 +23,9 @@ class UserModel: ObservableObject {
         case worker = "Worker"
     }
 
-    var users: [User] = [
-        User(name: "홍길동", email: "abc1234@naver.com", password: "qwerty1234", role: .manager),
-        User(name: "고현아", email: "admin@gmail.com", password: "1234", role: .worker)
-    ]
+    // 하드코딩 데모 계정은 제거했다. 개발용 계정이 필요하면 소스에 직접 적지 말고
+    // 디버그 전용 설정에서 주입할 것.
+    var users: [User] = []
     
     func isValidEmail(id: String) -> Bool {
         let emailRegEx = "[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"
@@ -41,7 +40,6 @@ class UserModel: ObservableObject {
     }
 
     func loginCheck(id: String, pwd: String) -> User? {
-        print("로그인 시도 이메일: \(id), 비밀번호: \(pwd)")  // 디버그용 로그
         return users.first { $0.email == id && $0.password == pwd }
     }
     
